@@ -1,0 +1,425 @@
+/**************************************/
+/**                                  **/
+/**           Amiga Globe            **/
+/**              v0.83               **/
+/**                                  **/
+/**        Gerald Riedhofer          **/
+/**                                  **/
+/**  kompiliert mit GCC (amiga-gcc)  **/
+/**                                  **/
+/**************************************/
+
+Ein drehbarer Erdglobus.
+
+Programme
+---------
+globe            Vollbild (AGA/RTG: 256 Farben), 68020 oder besser
+globe_fpu        dasselbe für 68020+ mit FPU (68881/68882/68040/68060)
+globeRTG         eigener RTG-Bildschirm, 256 Farben, Größe der Workbench
+globeRTG_fpu     dasselbe für 68020+ mit FPU
+
+Installation
+------------
+amigaglobe83.lha enthält den Ordner Globe83. Er kann irgendwo entpackt
+werden, z. B. "lha x amigaglobe83.lha Work:". Die Programme lassen sich
+direkt aus diesem Ordner starten, installieren ist nicht nötig.
+
+Installieren (Deutsch) oder Install (Englisch) kopiert den Globus in
+einen neuen Ordner "AmigaGlobe" (der Ort ist wählbar). Der Installer
+prüft die CPU (68020 oder besser) und den Kickstart (3.1 oder besser),
+warnt ohne AGA-Chipsatz, bei zu wenig Speicher oder zu wenig freiem
+Platz (etwa 45 MB), schlägt globe oder globe_fpu passend zur CPU vor und
+nimmt die RTG-Fassung dazu, wenn Picasso96 installiert ist. Er braucht
+den Commodore-Installer (C:Installer, ab AmigaOS 3.1 dabei).
+
+Das Festplatten-Image Globe83.hdf (Volume "Globe", für Emulatoren und
+FPGA-Amigas) bootet in ein Menü: 1 = Vollbild 68020, 2 = Vollbild FPU,
+0 = Ende.
+
+Mindestanforderungen
+--------------------
+CPU          68020 oder besser (68000 und 68010 werden nicht
+             unterstützt); globe läuft ohne FPU, die _fpu-Programme
+             brauchen 68881/68882/68040/68060
+Kickstart    3.1 oder besser (getestet mit 3.1 und 3.2)
+Chipsatz     AGA, oder Grafikkarte mit 8-Bit-RTG-Bildschirm
+Chip-RAM     2 MB
+Fast-RAM     5,5 MB (empfohlen 8 MB)
+             Der Globus startet auch mit 4 MB Fast-RAM, dann passt aber
+             nicht alles gleichzeitig hinein (Wolken, Orte, Stadtlichter,
+             Autobahnen und die Detailstufen): unsichtbare Teile werden
+             freigegeben, notfalls wird eine gröbere Stufe gezeichnet.
+Festplatte   etwa 45 MB mit allen Detailstufen
+
+Mit weniger als etwa 2 MB freiem Fast-RAM entfällt das Startbild.
+Reicht der Speicher nicht für die Karte, schließt sich der Bildschirm
+und ein Requester auf der Workbench meldet "not enough memory" (vorher
+schien das Programm auf einem nackten A1200 zu hängen).
+
+Kickstart 3.1: bis 0.80 stürzte der Globus dort beim Zeichnen der
+Länder ab. Die graphics.library vor 3.2 rechnet die Aufteilung des
+InitArea-Puffers mit 16 Bit, bei großen Puffern überschreiben dann die
+Flags die Vektoren. Seit 0.81 ist der Puffer vor 3.2 kleiner und große
+Karten werden in mehreren Teilen gefüllt.
+
+Sprache
+-------
+Das Programm startet auf Englisch. Im Menü Language stehen neun
+Sprachen: English, Deutsch, Italiano, Français, Español, Polski,
+Nederlands, Svenska, Português. Menüs, Meldungen und alle Namen (Länder,
+Meere, Inseln, Seen, Städte) folgen der Sprache; die Namen stammen aus
+Natural Earth und von der Weltbank, fehlende auf Englisch. Ost heißt bei
+den Koordinaten E, auf Deutsch und Niederländisch O, auf Schwedisch Ö;
+West W, auf Italienisch, Französisch, Spanisch und Portugiesisch O, auf
+Schwedisch V. Polnisch hat eigene Buchstaben (ISO-8859-2): das Programm
+baut eine Kopie der Bildschirmschrift mit a c e l n s z z mit Akzent; Texte, die
+das System selbst zeichnet (Menütitel, Fenstertitel, Dateiauswahl),
+stehen ohne Akzente. Mit "Einstellungen speichern" bleibt die Sprache
+für den nächsten Start erhalten.
+
+Maus
+----
+Linke Taste, Klick            angeklickter Punkt springt in die Mitte
+                              (auch auf dem Meer; Ziehen dreht nicht
+                              mehr)
+Shift + linke Taste, ziehen   zoomen
+Rechte Taste                  Menü
+Kästchen links oben           beenden
+
+Tasten
+------
+Cursortasten                  drehen (10 Grad bei Startgröße; beim
+                              Hineinzoomen wird der Schritt kleiner,
+                              das Bild wandert immer etwa gleich weit)
+Shift + Cursor/Ziffernblock   um ein Zehntel davon drehen
+F1 ... F10                    Zoomstufen: F1 = Startgröße,
+                              F10 = Radius 16000 (etwa 0,4 km je Pixel)
+Shift + F9 / F10              F11 / F12: Radius 22.600 und etwa 32.000
+                              (0,28 / 0,2 km je Pixel; auf einer PC-
+                              Tastatur auch F11 / F12)
+Ziffernblock 8 / 2 / 4 / 6    nach oben / unten / links / rechts drehen
+Ziffernblock 7 / 9 / 1 / 3    schräg drehen
+Ziffernblock 5, +, Ö          hineinzoomen (10 % je Schritt)
+Ziffernblock 0, -, Ä          herauszoomen
+                              (US-Tastatur: ; und ' statt Ö und Ä)
+Hält man eine Taste gedrückt, wird weitergedreht oder gezoomt: während die Taste gehalten wird, erscheint eine schnelle
+Vorschau, beim Loslassen der ganze Globus.
+
+M    Meridiane       an/aus
+B    Grenzen         an/aus
+O    Küsten          an/aus
+G    Gitter          an/aus
+A    Achse           an/aus
+N    Tag/Nacht       an/aus   (*)
+C    Wolken          an/aus   (nur Vollbild)
+L    Seen            an/aus
+R    Flüsse          an/aus
+T    Städte          an/aus
+V    Landfarben      an/aus   (*)
+W    Autobahnen      an/aus
+S    Schattierung    an/aus   (*)
+H    Glanzlicht      an/aus   (*)
+E    Ekliptik        an/aus   (Erdachse wie aus der Bahnebene gesehen)
+
+1    Farbschema Standard
+2    Farbschema Klassisch
+3    Farbschema Atlas
+4    Farbschema Marine
+
+5    Hintergrund Schwarz
+6    Hintergrund Dunkelblau
+7    Hintergrund Weiß
+8    Hintergrund Milchstraße  (*)
+
+0    Benchmark: zeichnet den Globus 3-mal so, wie er steht, und zeigt
+     die Bilder pro Sekunde unten in der Mitte (bis zum nächsten
+     Neuzeichnen)
+Rechte Amiga-Taste + G   Gehe zu... (Ort oder Koordinaten)
+Esc  beenden (auch Rechte Amiga-Taste + Q)
+
+(*) nur im Vollbild mit 256 Farben (AGA oder RTG mit 8 Bit).
+
+Die Tasten gelten in allen Sprachen gleich (sie folgen den englischen
+Menünamen). Jede Taste wirkt wie ihr Menüpunkt, samt Häkchen. Tasten
+gesperrter Menüpunkte bewirken nichts; Tasten ohne Funktion zeichnen
+den Globus nicht neu. Die Menüs zeigen die Taste neben jedem Punkt,
+z. B. "Meridiane (M)".
+
+Start
+-----
+Beim Start (nur mit 256 Farben) erscheint das Milchstraßenbild in 256
+Farben mit eigener Palette (SplashS.gls, auf Bildschirmen größer als
+724x566 SplashL.gls in Originalgröße 1152x864, bei noch größeren
+Schirmen vergrößert). Erst wenn das Bild fertig ist, erscheint der
+Titel "Amiga Globe", kantengeglättet mit weichem Schatten. Das Bild
+bleibt stehen, solange die Karte lädt, mindestens 2 Sekunden. Danach
+gilt der Hintergrund aus den Einstellungen. Auf Bildschirmen größer als
+724x566 wird auch der Milchstraßen-Hintergrund in Originalgröße geladen
+(MilkyWayL.glbg).
+
+Solange eine Taste gehalten wird, zeigt die schnelle Vorschau den Globus
+in seiner Meeresfarbe mit punktierten Umrissen.
+
+Ohne globe.settings startet das Programm mit: Tag/Nacht aus, Wolken
+aus, Hintergrund Milchstraße (ohne 256 Farben schwarz), Grenzen aus,
+Seen aus, Flüsse aus, Städte aus, Landfarben aus, Autobahnen aus,
+Ekliptik aus.
+
+Sterne werden auf schwarzem, dunkelblauem und weißem Hintergrund immer
+gezeichnet (auf Weiß sieht man sie nicht), nie auf dem Milchstraßenbild;
+einen Schalter dafür gibt es nicht mehr (Taste 9 und Menüpunkt entfallen).
+
+Der Rand der Kugel ist wieder kantengeglättet (immer an, nur mit 256
+Farben); die Nachtseite deckt den Rand jetzt vollständig ab.
+
+Ab Radius 1000 zeigt die Position links unten Grad und Minuten (z. B.
+016°49'O/47°50'N). Füllt der Globus den ganzen Bildschirm, wird der
+Hintergrund (Milchstraße, Sterne) nicht gezeichnet.
+
+Ekliptik
+--------
+Effekte -> Ekliptik (Taste E, Vorgabe aus) dreht das Bild so, dass der
+Nordpol der Ekliptik (der Ebene der Erdbahn) oben ist - die Erde wie im
+Weltraum. Die Neigung folgt dem Sonnenstand: im Dezember neigt sich der
+Nordpol von der Sonne weg, im Juni zu ihr hin; beim Blick auf den
+Äquator steht die Tag/Nacht-Grenze dann senkrecht. Der Winkel ändert
+sich mit Blickrichtung, Tages- und Jahreszeit und beträgt beim Blick
+auf den Äquator höchstens 23,4 Grad. Der Punkt in der Mitte bleibt
+gleich; nur das Bild dreht sich um ihn. Ist der Schalter aus, ist
+Norden oben.
+
+Stadtlichter
+------------
+Mit Tag/Nacht (Taste N) zeigt die Nachtseite die Lichter der Städte:
+dezente warme Punkte in einer Farbe, zum Rand der Kugel hin
+ausgedünnt, nicht auf Küsten, Linien und Wolken, aus dem Bild Black Marble 2016
+der NASA (3 km, gemeinfrei). Je näher man heranzoomt, desto feiner das
+Raster (48, 24, 12 und 6 km). Die Lichter werden mit Tag/Nacht ein- und
+ausgeschaltet; einen eigenen Schalter gibt es nicht. Nur mit 256 Farben.
+
+Einstellungen
+-------------
+Menü Amiga Globe -> Einstellungen speichern legt Farbschema,
+Hintergrund, Sprache und alle Schalter der Menüs Ansicht und
+Effekte in der Datei globe.settings neben dem Programm ab. Sie werden
+bei jedem Start geladen. Der Datenträger darf nicht schreibgeschützt
+sein, sonst erscheint unten "Datenträger schreibgeschützt" und nichts
+wird gespeichert. Zurück zu den Vorgaben: globe.settings löschen.
+
+Bild speichern
+--------------
+Menü Amiga Globe -> Bild speichern sichert den Bildschirm (ohne
+Menüleiste und Mauszeiger) als IFF-ILBM-Bild mit 256 Farben (4 Farben
+bei ECS). Ein Dateirequester öffnet sich in RAM: mit dem Namen
+globe.iff. Ohne asl.library wird das Bild direkt als RAM:globe.iff
+gespeichert. Nur Vollbild-Versionen (auch auf einem RTG-Bildschirm mit
+256 Farben).
+
+Kartendaten
+-----------
+Länder, Grenzen und Küsten stammen aus den World Bank Official
+Boundaries (Admin 0 und die Gebiete mit ungeklärtem Rechtsstatus, z. B.
+Westsahara, Kaschmir, Golanhöhen), Lizenz CC BY 4.0, für den Amiga
+vereinfacht. Nachbarländer teilen ihre Grenzen exakt, es gibt also
+keine Lücken. Die Ländernamen folgen der Menüsprache. Die Antarktis ist
+unverändert.
+
+Die Seen stammen aus HydroLAKES (Messager u. a. 2016,
+www.hydrosheds.org), Lizenz CC BY 4.0: seit 0.79 alle 16.689 Seen und
+Stauseen ab 10 km² (vorher 1234 ab der Größe des Neusiedler Sees),
+z. B. in Österreich Traunsee, Attersee, Mondsee, Wolfgangsee,
+Wörthersee und Millstätter See. Sie sind wie die Länder je
+Detailstufe vereinfacht; ein See, der für eine Stufe zu klein ist,
+erscheint ab der nächst feineren Stufe (die meisten kleinen Seen ab
+Radius 3000). Ansicht -> Seen (Taste L, Vorgabe aus) schaltet sie ein und
+aus. 1961 Seen haben einen Namen (Natural Earth oder HydroLAKES), der
+unter dem Fadenkreuz als "See/Land" erscheint; bei den anderen steht das
+Land in der Leiste. In seenreichen Gebieten (Finnland, Kanada) dauert
+das Zeichnen länger: A1200 mit 68020 bei F6 über Finnland 3,4 s statt
+2,4 s ohne Seen.
+
+Die Flüsse stammen aus Natural Earth (1:10 Mio., gemeinfrei,
+www.naturalearthdata.com): bei Startgröße die großen Ströme, mit jeder
+Detailstufe mehr und kleinere. Ansicht -> Flüsse (Taste R, Vorgabe aus)
+schaltet sie ein und aus.
+
+Die Autobahnen (neu in 0.80) stammen ebenfalls aus Natural Earth
+(Straßen 1:10 Mio., gemeinfrei): alle 7.720 als Schnellstraße
+(expressway) markierten Abschnitte, weltweit etwa 313.000 km. Ansicht ->
+Autobahnen (Taste W, Vorgabe aus) zeichnet sie als dünne orange Linien
+ab Detailstufe 1 (F5, Radius 1000); bei kleineren Größen wären sie nur
+ein Gewirr. Jede Detailstufe hat eine eigene Vereinfachung (0,07°,
+0,025°, 0,007°), geladen wird nur die Tabelle der gezeichneten Stufe aus
+Geodata/Roads.geo (höchstens 500 KB). Wolken verdecken sie, nachts sind
+sie gedimmt. Natural Earth ist nicht vollständig: in manchen Ländern
+sind nur wenige Autobahnen eingetragen. A1200 mit 68020 bei F5 über
+Westeuropa: 6,2 s je Bild statt 5,0 s ohne Autobahnen.
+
+Die Landfarben stammen aus Blue Marble Next Generation der NASA (Juli
+2004, NASA Earth Observatory, gemeinfrei): vier Klassen (Wald und
+Grasland, Steppe und Savanne, Wüste, Schnee) mit etwa 0,13 Grad
+Auflösung, bei jedem Zoom gleich; die Küste kommt immer aus der
+aktuellen Detailstufe. Städte: Natural Earth populated places
+(gemeinfrei).
+
+Namen
+-----
+Die Leiste unter dem Globus zeigt, was unter dem Fadenkreuz liegt: das
+Land; auf einer Insel "Insel/Land" (z. B. Elba/Italien); auf einem See
+"See/Land" (z. B. Neusiedler See/Österreich, je nach Seite der Grenze);
+über dem Meer den Namen des Meeres (z. B. Mittelmeer, Ostsee, Schwarzes
+Meer). Insel- und Meeresnamen stammen aus Natural Earth (gemeinfrei)
+und einer kurzen Liste kleiner Inseln, Seennamen aus Natural Earth und
+HydroLAKES. Alle Namen folgen der Menüsprache.
+
+Städte
+------
+Ansicht -> Städte (Taste T, Vorgabe aus) zeigt die Hauptstädte als
+kleine Quadrate mit hellem Kern und ihren Namen in Weiß (ohne Schatten)
+in einer kleinen Schrift aus Großbuchstaben. Ab F4 kommen Städte
+ab 1 Million Einwohnern dazu, ab F6 alle ab 300.000 (1559 Orte,
+Natural Earth, gemeinfrei). Namen, die einen anderen Namen überdecken
+würden, entfallen; die wichtigere Stadt hat Vorrang. Eine Stadt nahe
+dem Fadenkreuz erscheint in der Leiste unter dem Globus als
+"Stadt/Land" (z. B. Wien/Österreich). Die Namen folgen der Menüsprache.
+
+Orte
+----
+Mit eingeschalteten Städten kommen ab F7 weitere Orte dazu: ab F7 Orte
+ab 100.000 Einwohnern, ab F8 ab 30.000, ab F9 ab 10.000 und ab F10 ab
+5.000 - alle 62.131 Orte von GeoNames (cities5000, www.geonames.org,
+Lizenz CC BY 4.0), die nicht schon zu den Städten oben gehören, ohne
+Stadtteile. Gezeichnet werden nur Orte, deren Name Platz hat (Punkt und
+Name); der größere Ort hat Vorrang. Die Namen sind die Ortsnamen selbst
+(Latin-1, andere Buchstaben ohne Akzent; polnische Orte behalten auf
+Polnisch ihre Buchstaben). Ein Ort nahe dem Fadenkreuz erscheint in der
+Leiste als "Ort/Land". Seit 0.81 werden die Orte kachelweise geladen
+(5 x 5 Grad): im Speicher bleibt nur der Index (36 KB), Orte und Namen
+einer Kachel werden aus Geodata/Places.geo (1,2 MB) gelesen, wenn die
+Kachel ins Bild kommt; höchstens 256 KB Kacheln bleiben, nicht mehr
+gebrauchte werden freigegeben. "Gehe zu" liest die Datei in Blöcken
+zu 16 KB.
+
+Landfarben
+----------
+Ansicht -> Landfarben (Taste V, Vorgabe aus) färbt das Land wie ein
+Satellitenbild: Wald und Grasland (die Landfarbe des Farbschemas),
+Steppe und Savanne, Wüste, Schnee. Die Flächen stammen aus dem Bild
+Blue Marble Next Generation der NASA (Juli 2004, gemeinfrei) und werden
+als zusätzliche Vektorflächen nur auf dem Land gezeichnet; Grenzen,
+Seen, Flüsse und Küsten liegen darüber. Nur mit 256 Farben. Tag/Nacht
+nutzt dieselbe Bitplane: Solange Tag/Nacht an ist, fehlen die
+Landfarben.
+
+Wolken
+------
+Ansicht -> Wolken (Taste C, Vorgabe aus) zeigt eine echte Wolkendecke aus
+einem 360-Grad-Bild der NASA (gemeinfrei), verkleinert auf 2048x1024
+Punkte mit 17 Dichten, in Zellen von 2x2 Pixeln (seit 0.78 doppelte
+Auflösung). Die Wolken drehen sich mit der Erde und behalten den
+Pixel-Look der bisherigen Versionen (4x4-Rastermuster). Sie werden bei
+jedem vollen Bild neu berechnet (auf einem A1200 mit 68020 etwa eine
+Sekunde, auf schnelleren CPUs viel weniger). Dünner Dunst fällt weg, dichte Wolken sind ganz weiß.
+
+Farbschema Marine
+-----------------
+Farbschema 4 (Marine) ist eine hellblaue Weltkugel: mittelblaues Meer
+mit Verlauf von hell in der Mitte zu dunkel am Rand, sehr hellblaues
+Land, zum Rand hin etwas dunkler, helle Linien und weiße Wolken. Am
+besten auf weißem Hintergrund.
+
+Gehe zu
+-------
+Amiga Globe -> Gehe zu... (Rechte Amiga-Taste + G) fragt nach einem
+Ort oder einer Position. Orte: Länder, Städte, alle Orte ab 5.000
+Einwohnern, Seen, Inseln und Meere, in allen neun Sprachen, groß oder
+klein geschrieben, mit oder ohne Akzente ("Zurich" findet Zürich), auch der Anfang
+eines Namens oder eines Wortes darin (z. B. "Wien", "Tokyo",
+"neusiedl", "Elba", "Ostsee"). Der Globus dreht sich sofort dorthin
+und zoomt so, dass der Ort ins Bild passt. Positionen: Breite und
+Länge als Zahlen ("47.8 16.2", "47,8 16,2") oder mit Grad, Minuten und
+N/S/O/W ("47°50'N 16°20'O", "16.4O 48.2N"; auch die Buchstaben der Menüsprache); der Zoom bleibt. Wird
+nichts gefunden, zeigt die Leiste "Nicht gefunden".
+
+Bildschirmmodus
+---------------
+Amiga Globe -> Bildschirmmodus... öffnet den Bildschirmmodus-Requester.
+Mit AGA zeigt er die Modi mit 256 Farben (z. B. PAL HighRes Interlace,
+DblPAL, Multiscan, SuperHighRes) und mit Grafikkarte (P96) die
+RTG-Modi mit 8 Bit; Dual-Playfield-, EHB- und HAM-Modi fehlen. Der
+Bildschirm wird sofort im neuen Modus geöffnet; Ansicht und alle
+Schalter bleiben. Einstellungen speichern merkt sich den Modus für den
+nächsten Start (ScreenMode= in globe.settings, RTGScreenMode= für die
+RTG-Fassungen, damit beide ihren Modus behalten; Zeile löschen =
+wieder Standardmodus). Lässt sich ein Modus nicht öffnen, nimmt das Programm
+den Standardmodus. Der Globus bleibt in jedem Modus rund: In Modi mit
+nicht quadratischen Pixeln (HighRes ohne Interlace, SuperHighRes
+Interlace) wird die Höhe ausgeglichen. Auf einem RTG-Bildschirm
+rechnet die CPU Wolken, Landfarben und Bild speichern zeilenweise. Der
+Requester braucht die asl.library (auf dem Boot-Image).
+
+Die RTG-Fassung (globeRTG) öffnet einen eigenen Picasso96-Bildschirm
+mit 256 Farben (8 Bit); dieselbe Engine wie im Vollbild, mit allen
+Effekten. Seit 0.83 sucht sie immer einen RTG-Modus, auch wenn die
+Workbench auf dem Amiga-Chipsatz läuft: in der Größe aus dem Tooltype
+des Icons (1024x768 in den mitgelieferten Icons), ohne Tooltype in der
+Größe der Workbench, wenn diese auf der Grafikkarte liegt, sonst
+1024x768. Ohne Picasso96 öffnet sie einen Bildschirm wie die Workbench.
+
+Tooltype SCREENMODE (Programm-Icons; ein gespeicherter Modus geht vor):
+  SCREENMODE=1024x768     Breite x Höhe, bester 8-Bit-Modus dieser Größe
+  SCREENMODE=$50051000    eine Modus-ID (auch 0x50051000)
+  SCREENMODE=WORKBENCH    wie die Workbench, mit 256 Farben
+Die Icons von globe und globe_fpu enthalten das abgeschaltete Beispiel
+(SCREENMODE=640x512); ohne Tooltype öffnen sie HiRes-Lace.
+
+Schrift: Auf Bildschirmen mit quadratischen Pixeln (HiRes-Lace,
+RTG-Modi) nimmt der Globus "Topaz Double Sans" 16 (8x16 Pixel, von Alex
+Limi, Aminet text/bfont/TopazDouble.lha). Sie liegt im Ordner Fonts
+neben dem Programm (oder in FONTS:); ohne sie wird die normale
+Bildschirmschrift benutzt, deren Buchstaben dort nur halb so hoch sind.
+
+Detailstufen
+------------
+Die Karte gibt es in vier Detailstufen:
+
+Stufe  Datei                Genauigkeit  ab Radius   Größe
+0      Geodata/World0.geo   0,35°        Start       881 KB
+1      Geodata/World1.geo   0,07°        1000        1,9 MB
+2      Geodata/World2.geo   0,025°       3000        7,2 MB
+3      Geodata/World3.geo   0,007°       8000        27,2 MB
+
+Stufe 3 entspricht etwa der vollen Genauigkeit der Weltbank-Daten (samt Seen); man
+kann mit F10 bis Radius 16000 hineinzoomen, mit F11 und F12
+(Shift+F9/F10) weiter bis 22.600 und etwa 32.000 (1 Pixel sind etwa
+0,2 km; die Grenze hängt von der Bildschirmgröße ab, weil die
+Bildschirmkoordinaten in 16 Bit passen müssen). Das
+Programm lädt von den Stufen 1 bis 3 nur die Teile, die im Bild liegen
+(der Mauszeiger zeigt dabei die Uhr), und behält sie. Wird der Speicher
+knapp, fallen unsichtbare Teile weg; reicht das nicht, wird die
+nächst gröbere Stufe gezeichnet. Die Stufen wechseln dort, wo die
+gröbere Stufe um mehr als etwa 4 bis 6 Pixel abweichen würde; direkt
+nach einem Wechsel enthält das Bild bis zu doppelt so viele Punkte wie
+der ganze Globus in Stufe 0 (Fjorde in Norwegen und Chile), dort dauert
+das Zeichnen etwas länger.
+
+Dateien
+-------
+Geodata/World0.geo            Kartendaten (für alle vier Programme nötig)
+Geodata/World1.geo            Detailstufe 1 (optional)
+Geodata/World2.geo            Detailstufe 2 (optional)
+Geodata/World3.geo            Detailstufe 3 (optional)
+readme.txt                    dieser Text auf Englisch
+Install, Installieren         Installer-Skripte (Englisch, Deutsch)
+Icons/                        Icons für den installierten Ordner
+Backgrounds/MilkyWay.glbg     Hintergrundbild (Milchstraße, 724x566)
+Backgrounds/MilkyWayL.glbg    dasselbe in Originalgröße 1152x864
+                              (für größere RTG-Bildschirme)
+Backgrounds/Clouds.glcm       Wolkendecke für Ansicht -> Wolken (NASA, 360°, 1 MB)
+Backgrounds/SplashS.gls       Startbild, 256 Farben, 724x566
+Backgrounds/SplashL.gls       Startbild, 256 Farben, 1152x864
+Geodata/Lights.geo            Stadtlichter (NASA Black Marble 2016)
+Geodata/Places.geo            Orte ab 5.000 Einwohnern (GeoNames)
+Geodata/Roads.geo             Autobahnen (Natural Earth, ab F5)
+globe.settings                gespeicherte Einstellungen (von
+                              "Einstellungen speichern")
