@@ -1,13 +1,11 @@
 # Amiga Globe
 
-A rotating globe of the Earth for the Commodore Amiga (AGA or RTG graphics card), by Gerald Riedhofer.
+A rotating globe of the Earth for the Commodore Amiga (AGA or RTG graphics card), by Gerald Riedhofer. Current version: **0.83**. Download: [Releases](https://github.com/Manger74/AmigaGlobe/releases) (`amigaglobe83.lha`).
 
 <img width="640" height="511" alt="AmigaGlobe" src="https://github.com/user-attachments/assets/d8944366-cef0-4225-ab03-c09662e3ce62" />
 
 <img width="640" height="496" alt="1000483387" src="https://github.com/user-attachments/assets/14d00e37-0878-48ac-b57b-340228357b1f" />
 
-
-Current version: **0.83**. Download: [Releases](https://github.com/Manger74/AmigaGlobe/releases) (`amigaglobe83.lha`).
 
 ## Features
 
